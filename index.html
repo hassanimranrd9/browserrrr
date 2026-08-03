@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Browser Link Opener</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a0aec0;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #cbd5e0;
+        }
+
+        input[type="url"],
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="url"]:focus,
+        input[type="number"]:focus {
+            border-color: #00d2ff;
+            box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.2);
+        }
+
+        input::placeholder {
+            color: #718096;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 25px rgba(0, 210, 255, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .info {
+            margin-top: 25px;
+            padding: 14px;
+            background: rgba(0, 210, 255, 0.1);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .info strong {
+            color: #00d2ff;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #68d391;
+            min-height: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Multi Browser Opener</h1>
+        <p class="subtitle">Link paste karo → Multiple windows/tabs mein open ho jayega</p>
+
+        <div class="input-group">
+            <label for="urlInput">Website Link / URL</label>
+            <input type="url" id="urlInput" placeholder="https://example.com" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label for="countInput">Kitni windows/tabs open karni hain?</label>
+            <input type="number" id="countInput" value="3" min="1" max="10">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-primary" onclick="openInMultiple()">Open Multiple</button>
+            <button class="btn-secondary" onclick="clearAll()">Clear</button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="info">
+            <strong>Note:</strong><br>
+            • Ye tool current browser ke multiple new tabs/windows open karega.<br>
+            • Different browsers (Chrome + Firefox + Edge) automatically open karna web security ki wajah se possible nahi.<br>
+            • Browser popup blocker off rakho warna windows block ho sakti hain.<br>
+            • Max 10 windows recommended hain.
+        </div>
+    </div>
+
+    <script>
+        function openInMultiple() {
+            const urlInput = document.getElementById('urlInput');
+            const countInput = document.getElementById('countInput');
+            const status = document.getElementById('status');
+
+            let url = urlInput.value.trim();
+            let count = parseInt(countInput.value) || 3;
+
+            if (!url) {
+                status.style.color = '#fc8181';
+                status.textContent = '❌ Pehle koi link paste karo!';
+                return;
+            }
+
+            // Add https:// if missing
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            // Limit count
+            if (count < 1) count = 1;
+            if (count > 10) count = 10;
+
+            status.style.color = '#68d391';
+            status.textContent = `⏳ ${count} windows open ho rahi hain...`;
+
+            let opened = 0;
+            for (let i = 0; i < count; i++) {
+                // Small delay to avoid aggressive popup blocking
+                setTimeout(() => {
+                    const win = window.open(url, '_blank');
+                    if (win) {
+                        opened++;
+                    }
+                    if (i === count - 1) {
+                        status.textContent = `✅ ${opened} windows successfully open ho gayi!`;
+                    }
+                }, i * 300);
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('urlInput').value = '';
+            document.getElementById('countInput').value = 3;
+            document.getElementById('status').textContent = '';
+        }
+
+        // Enter key support
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') openInMultiple();
+        });
+    </script>
+</body>
+</html>
